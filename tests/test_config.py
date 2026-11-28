@@ -21,6 +21,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PREVIOUS_CLOUDFLARE = "cloudflare" + "-expert"
 RETIRED = {
+    "direct",
     "code",
     "orchestrator",
     "autopilot",
@@ -31,9 +32,10 @@ RETIRED = {
     "contained-code-local",
     PREVIOUS_CLOUDFLARE,
 }
-PRIMARIES = {"direct", "contained", "contained-local"}
+PRIMARIES = {"lead", "contained", "contained-local"}
 ADAPTERS = {"claude", "antigravity"}
 LEAVES = {
+    "architect",
     "coder",
     "review",
     "adversarial",
@@ -183,18 +185,18 @@ class ConfigContracts(unittest.TestCase):
             if name not in ADAPTERS:
                 for tool in ("switchboard_delegate", "switchboard_harnesses"):
                     self.expect(name, tool, "*", "deny")
-            if name == "direct":
+            if name == "lead":
                 for child in ADAPTERS:
                     self.expect(
                         name,
                         "subagent",
                         child,
-                        "allow" if (name, child) == ("direct", "claude") else "deny",
+                        "allow" if (name, child) == ("lead", "claude") else "deny",
                     )
-        for name in ("review", "adversarial", "operations", "tutor"):
+        for name in ("architect", "review", "adversarial", "operations", "tutor"):
             self.expect(name, "edit", "src/main.py", "deny")
         for name in (
-            "direct",
+            "lead",
             "coder",
             "utility",
             "operations",
@@ -223,7 +225,7 @@ class ConfigContracts(unittest.TestCase):
             )
         self.expect("plan", "shell", "uv run pytest tests", "ask")
         self.expect("review", "shell", "pnpm test", "allow")
-        self.expect("direct", "execute", "*", "allow")
+        self.expect("lead", "execute", "*", "allow")
 
     def test_permission_wildcards(self):
         self.assertTrue(matches("pnpm test", "pnpm test *"))
@@ -237,8 +239,9 @@ class ConfigContracts(unittest.TestCase):
 
     def test_core_model_preferences(self):
         for name, model in (
-            ("direct", "anthropic/claude-opus-5-5#medium"),
-            ("coder", "openai/gpt-6.2-sol#medium"),
+            ("lead", "openai/gpt-6.2-astra#medium"),
+            ("architect", "anthropic/claude-fable-5-2#high"),
+            ("coder", "anthropic/claude-opus-5-5#medium"),
             ("review", "openai/gpt-6.2-astra#medium"),
         ):
             with self.subTest(agent=name):
@@ -250,17 +253,17 @@ class ConfigContracts(unittest.TestCase):
             self.assertEqual(self.agents[name]["model"], "openai/gpt-6-luna#high")
 
     def test_explicit_claude_request_route(self):
-        self.expect("direct", "subagent", "claude", "allow")
-        self.expect("direct", "subagent", "antigravity", "deny")
+        self.expect("lead", "subagent", "claude", "allow")
+        self.expect("lead", "subagent", "antigravity", "deny")
         for tool in ("switchboard_delegate", "switchboard_harnesses"):
-            self.expect("direct", tool, "*", "deny")
+            self.expect("lead", tool, "*", "deny")
             self.expect("claude", tool, "*", "allow")
         self.expect("claude", "shell", "claude synthetic-task", "deny")
         # Selection policy lives in ambient instructions and the explicit command.
         # Text-matching a prompt never proves user authorization at runtime.
-        self.assertEqual(self.bodies["direct"].strip(), "")
+        self.assertEqual(self.bodies["lead"].strip(), "")
         self.assertIn(
-            "explicit user-requested delegation from `direct`", self.bodies["claude"]
+            "explicit user-requested delegation from `lead`", self.bodies["claude"]
         )
 
     def test_native_shapes(self):
@@ -307,8 +310,9 @@ class ConfigContracts(unittest.TestCase):
     def test_inventory_and_defaults(self):
         self.assertEqual(set(self.agents), PRIMARIES | LEAVES)
         self.assertFalse(RETIRED & set(self.config.get("agents", {})))
-        self.assertEqual(self.config.get("default_agent"), "direct")
-        self.assertEqual(self.agents["direct"]["mode"], "all")
+        self.assertEqual(self.config.get("default_agent"), "lead")
+        self.assertEqual(self.config.get("model"), "openai/gpt-6.2-astra")
+        self.assertEqual(self.agents["lead"]["mode"], "all")
         self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.1-sol#high")
         self.assertEqual(self.agents["cloudflare"]["mode"], "all")
 
@@ -330,7 +334,7 @@ class ConfigContracts(unittest.TestCase):
                         self.assertIn(r["resource"], LEAVES | {"contained-local"})
                         if r["resource"] in ADAPTERS:
                             self.assertEqual(
-                                (name, r["resource"]), ("direct", "claude")
+                                (name, r["resource"]), ("lead", "claude")
                             )
                         self.assertIn(
                             self.agents[r["resource"]]["mode"], {"all", "subagent"}
@@ -343,6 +347,7 @@ class ConfigContracts(unittest.TestCase):
                         r["resource"], (LEAVES | {"contained-local"}) - ADAPTERS
                     )
         expected = {
+            "architect",
             "coder",
             "review",
             "adversarial",
@@ -352,14 +357,14 @@ class ConfigContracts(unittest.TestCase):
             "github",
             "cloudflare",
         }
-        for name in ("direct",):
+        for name in ("lead",):
             self.assertEqual(
                 {
                     r["resource"]
                     for r in self.agents[name]["permissions"]
                     if r["action"] == "subagent" and r["effect"] == "allow"
                 },
-                expected | ({"claude"} if name == "direct" else set()),
+                expected | ({"claude"} if name == "lead" else set()),
             )
 
     def test_boundaries(self):
@@ -599,12 +604,12 @@ class ConfigContracts(unittest.TestCase):
         for name in ADAPTERS:
             self.assertTrue(has_rule(self.agents[name], "execute", "*", "allow"))
             self.assertFalse(has_rule(self.agents[name], "shell", "*", "allow"))
-        self.assertTrue(has_rule(self.agents["direct"], "execute", "*", "allow"))
-        for name in self.agents.keys() - ADAPTERS - {"direct", "github", "cloudflare"}:
+        self.assertTrue(has_rule(self.agents["lead"], "execute", "*", "allow"))
+        for name in self.agents.keys() - ADAPTERS - {"lead", "github", "cloudflare"}:
             self.assertFalse(has_rule(self.agents[name], "execute", "*", "allow"), name)
 
     def test_native_core_prompts(self):
-        for name in ("direct", "coder", "review"):
+        for name in ("lead", "architect", "coder", "review"):
             with self.subTest(agent=name):
                 self.assertEqual(self.bodies[name].strip(), "")
                 self.assertFalse(self.agents[name].get("system"))
@@ -614,6 +619,21 @@ class ConfigContracts(unittest.TestCase):
         for name in ("build", "plan"):
             self.assertFalse(self.config.get("agents", {}).get(name, {}).get("system"))
 
+    def test_architect_read_only_consultation(self):
+        self.expect("lead", "subagent", "architect", "allow")
+        for skill in ("research", "domain-modeling", "codebase-design", "to-spec"):
+            self.expect("architect", "skill", skill, "allow")
+        for action, resource in (("edit", "src/main.py"), ("subagent", "coder"),
+                                 ("skill", "implement-small"), ("execute", "*"),
+                                 ("shell", "git commit -m synthetic"),
+                                 ("shell", "git push origin"),
+                                 ("shell", "gh pr create --draft")):
+            self.expect("architect", action, resource, "deny")
+        self.expect("architect", "read", "src/main.py", "allow")
+        self.expect("architect", "read", ".env", "deny")
+        self.expect("architect", "shell", "git diff --stat", "allow")
+        self.assertEqual(self.agents["architect"]["mode"], "subagent")
+
     def test_review_skill_and_permissions(self):
         self.expect("review", "skill", "code-review", "allow")
         self.expect("review", "skill", "implement-small", "deny")
@@ -622,19 +642,19 @@ class ConfigContracts(unittest.TestCase):
         for command in ("git commit -m synthetic", "git push origin", "sh -c synthetic"):
             self.expect("review", "shell", command, "deny")
 
-    def test_direct_owns_routine_git(self):
+    def test_lead_owns_routine_git(self):
         for command in (
             "git diff --stat",
             "git commit -m synthetic",
             "git push origin",
             "gh pr create --draft",
         ):
-            self.expect("direct", "shell", command, "allow")
+            self.expect("lead", "shell", command, "allow")
         # A native prompt must not turn a worker into a lifecycle agent.
         for command in ("git commit -m synthetic", "git push origin"):
             self.expect("coder", "shell", command, "deny")
-        self.expect("direct", "subagent", "direct", "deny")
-        self.expect("direct", "subagent", "autopilot", "deny")
+        self.expect("lead", "subagent", "lead", "deny")
+        self.expect("lead", "subagent", "autopilot", "deny")
 
     def test_github_inspection_examples(self):
         commands = re.findall(r"`((?:git|gh) [^`]+)`", self.bodies["github"])
@@ -678,7 +698,7 @@ class ConfigContracts(unittest.TestCase):
         self.expect("cloudflare", "cloudflare-api_request", "*", "allow")
         self.expect("cloudflare", "cloudflare-docs_search", "*", "allow")
         self.expect("cloudflare", "github_create_pull_request", "*", "deny")
-        for name in ("direct", "coder", "operations", "review"):
+        for name in ("lead", "coder", "operations", "review"):
             for action in (
                 "github_create_pull_request",
                 "cloudflare-api_request",

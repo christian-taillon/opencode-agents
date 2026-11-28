@@ -7,24 +7,25 @@ disabled: true
 Small role profiles for [OpenCode 2](https://opencode.ai/docs/agents/).
 Install the profiles you use; models and permissions live in each agent file.
 
-## Three working roles
+## Core roles
 
 | Role | Agent | Starting model | Work |
 | --- | --- | --- | --- |
-| Architect | Built-in `plan` | Selected by global phase command | Resolve requirements, scope, and architectural decisions |
-| Engineer | `direct` | Opus 5.5 Medium | Own implementation, validation, integration, and authorized Git/PR work |
-| Reviewer | `review` | Astra 6.2 Medium | Independently inspect the specified change and report evidence-backed findings |
+| Lead | `lead` | Astra 6.2 Medium | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
+| Architect | `architect` | Fable 5.2 High | Read-only consultation on material architectural or requirements uncertainty |
+| Coder | `coder` | Opus 5.5 Medium | Substantial separable implementation and focused checks |
+| Reviewer | `review` | Astra 6.2 Medium | Fresh independent assessment of the specified change |
 
-The Engineer also coordinates the work. Keep a cohesive outcome in one session;
-use a fresh reviewer when independence or repository requirements justify it.
-`coder` is an optional Sol 6.2 Medium worker for substantial independent
-implementation. It cannot commit, push, or launch children. There is no separate
-manager agent.
+Give Lead an objective and authority in ordinary language. It owns the work
+without required phase commands or a separate manager. Use a child only when
+independence, substantial isolation, or specialist expertise justifies it.
+Architect, Coder, and Reviewer are terminal children. Coder does not commit or
+publish; Lead owns integration and the authorized Git lifecycle.
 
-Leave the bodies of `direct.md`, `coder.md`, and `review.md` empty. OpenCode uses
-an agent body as a replacement system prompt; empty bodies preserve its native
-model-specific prompts. Shared guidance belongs in `AGENTS.md`, and specialized
-procedures belong in skills loaded when needed.
+Leave the bodies of `lead.md`, `architect.md`, `coder.md`, and `review.md` empty.
+OpenCode uses an agent body as a replacement system prompt; empty bodies
+preserve its native model-specific prompts. Shared guidance belongs in
+`AGENTS.md`; specialized procedures belong in skills loaded when needed.
 
 Pass the reviewer the base/head or dirty diff, accepted behavior, and validation
 evidence. Ask it to load `code-review` when installed and return concrete findings,
@@ -35,8 +36,9 @@ Permitted test commands execute repository code and may write artifacts.
 Phase commands and shared policy live in
 [rcfiles](https://github.com/christian-taillon/rcfiles/tree/main/.config/opencode).
 Changing the primary agent alone does not change an already selected session
-model. Use a model-selecting phase command or select the model explicitly, and
-avoid switching repeatedly during a dependent task. See [workstreams](docs/workstreams.md).
+model. Phase commands are optional manual controls. Use one or select the model
+explicitly when a different model is wanted; avoid switching repeatedly during
+a dependent task. See [workstreams](docs/workstreams.md).
 
 ## Optional profiles
 
@@ -49,8 +51,8 @@ avoid switching repeatedly during a dependent task. See [workstreams](docs/works
   Explicit requests only; Antigravity is command-only, never an automatic fallback.
 
 Native Anthropic models run directly inside OpenCode. The `claude` adapter instead
-delegates to the separate Claude Code CLI; choosing Opus for `direct` does not
-invoke that adapter. Routine GitHub work can stay with the Engineer through `gh`.
+delegates to the separate Claude Code CLI; choosing Opus for `lead` does not
+invoke that adapter. Routine GitHub work stays with Lead through `gh`.
 
 ## Contained workflow
 
@@ -71,7 +73,9 @@ invoke that adapter. Routine GitHub work can stay with the Engineer through `gh`
   - Project: `.opencode/agents/`
 - Review permissions and project overrides before use.
 - In global configuration, keep `experimental.subagent_depth: 1` for terminal children.
-- Upgrading? `contained-local.md` replaces `contained-code-local.md`; remove the old
+- Upgrading? `lead.md` replaces `direct.md`; update default and command references,
+  preserve existing sessions, and remove the stale installed profile only when safe.
+  `contained-local.md` replaces `contained-code-local.md`; remove the old
   profile and update references. Stage outside live configuration before activation.
 
 ## Keep in mind

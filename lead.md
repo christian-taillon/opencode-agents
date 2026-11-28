@@ -1,7 +1,7 @@
 ---
-description: Default engineer; own cohesive work and routine Git directly. Delegate only for independence, substantial isolation, or a specialist capability.
+description: Default outcome owner; autonomously plan, implement, delegate, integrate, verify, and manage authorized Git work. Use workstream for substantial accepted work.
 mode: all
-model: anthropic/claude-opus-5-5#medium
+model: openai/gpt-6.2-astra#medium
 permissions:
 - action: '*'
   resource: '*'
@@ -50,6 +50,9 @@ permissions:
   effect: deny
 - action: subagent
   resource: utility
+  effect: allow
+- action: subagent
+  resource: architect
   effect: allow
 - action: subagent
   resource: coder

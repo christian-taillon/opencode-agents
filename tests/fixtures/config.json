@@ -1,6 +1,6 @@
 {
-  "default_agent": "direct",
-  "model": "anthropic/claude-opus-5-5",
+  "default_agent": "lead",
+  "model": "openai/gpt-6.2-astra",
   "providers": {"openai": {}, "ollama": {}},
   "agents": {
     "build": {"mode": "primary", "model": "anthropic/claude-opus-5-5#medium"},

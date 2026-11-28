@@ -4,17 +4,18 @@ disabled: true
 
 # One owner, bounded workers
 
-The default is direct execution. Long work changes how an accepted outcome is
-tracked, not who owns it. Use a `/work` command or an explicitly invoked skill in
-the current `direct` session; do not insert a second manager between user and
-engineer. Keep the command and full workflow at one authoritative installation
-location rather than duplicating them in every agent.
+Lead is the persistent outcome owner. A substantial accepted task triggers the
+workstream skill without requiring a slash command. Use ordinary requests;
+`/work` and model-selecting phase commands remain optional manual controls.
+Discussion and review do not grant implementation authority.
 
-Architect, Engineer, and Reviewer are responsibilities. Use the built-in `plan`
-for architectural discovery, `direct` for execution and coordination, and a fresh
-`review` child for independent assessment. Keep models stable within a coherent
-phase; commands can select a model at phase boundaries. Keep personal model and
-subscription choices global, while project guidance owns scope and required checks.
+Implement cohesive work directly. Consult a terminal `architect` child when
+material design uncertainty justifies it; delegate separable implementation to
+`coder` and use a fresh `review` child for independent assessment. Lead retains
+acceptance and integration responsibility. Native Plan remains available for
+explicit interactive planning. Keep models stable within a coherent session;
+personal model and subscription choices are global, project scope and checks
+are local.
 
 The owner decides the approach, implements cohesive work, validates it, and does
 authorized routine Git/gh operations. Delegate substantial independent work,
@@ -28,7 +29,9 @@ implementation, related diagnosis and fixes, regression tests, documentation,
 and necessary cleanup. Keep the outcome bounded; a long workstream may deliver
 several independently useful outcomes rather than one accumulating mega-PR.
 
-Before opening another PR, inspect the existing workstream and accepted scope.
+Before delegating implementation, identify the owning branch/PR and intended
+outcome boundary. Before opening another PR, inspect the existing workstream
+and accepted scope.
 A completed worker, session, task, or commit is not a new PR boundary. Use
 meaningful commits to make related changes reviewable; there is no minimum or
 maximum commit count. Split when work can ship or roll back independently, has
@@ -41,8 +44,10 @@ per worker. Keep dependent work together where practical; a temporary integratio
 branch is evidence, not another routine PR or a substitute for final-head checks.
 
 Run focused checks during development and required broader checks on the
-integrated result. Batch authorized publication at meaningful checkpoints rather
-than pushing every local commit. This does not skip required CI, platform checks,
+integrated result. Commit meaningful local checkpoints when authorized; batch
+related commits into a useful remote candidate rather than pushing each commit.
+Push earlier only for a required remote-only check, collaboration, or an agreed
+remote checkpoint. Keep review corrections on the owning branch. This does not skip required CI, platform checks,
 review, signing, or human merge approval. Existing commit/push/PR/merge authority
 still applies; this policy grants none.
 
