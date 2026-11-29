@@ -239,9 +239,9 @@ class ConfigContracts(unittest.TestCase):
 
     def test_core_model_preferences(self):
         for name, model in (
-            ("lead", "openai/gpt-6.2-astra#medium"),
-            ("architect", "anthropic/claude-fable-5-2#high"),
-            ("coder", "anthropic/claude-opus-5-5#medium"),
+            ("lead", "openai/gpt-6.2-sol#high"),
+            ("architect", "claude-agent/fable#high"),
+            ("coder", "claude-agent/opus#medium"),
             ("review", "openai/gpt-6.2-astra#medium"),
         ):
             with self.subTest(agent=name):
@@ -311,7 +311,7 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(set(self.agents), PRIMARIES | LEAVES)
         self.assertFalse(RETIRED & set(self.config.get("agents", {})))
         self.assertEqual(self.config.get("default_agent"), "lead")
-        self.assertEqual(self.config.get("model"), "openai/gpt-6.2-astra")
+        self.assertEqual(self.config.get("model"), "openai/gpt-6.2-sol")
         self.assertEqual(self.agents["lead"]["mode"], "all")
         self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.1-sol#high")
         self.assertEqual(self.agents["cloudflare"]["mode"], "all")

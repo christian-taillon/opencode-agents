@@ -11,7 +11,7 @@ Install the profiles you use; models and permissions live in each agent file.
 
 | Role | Agent | Starting model | Work |
 | --- | --- | --- | --- |
-| Lead | `lead` | Astra 6.2 Medium | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
+| Lead | `lead` | Sol 6.2 High | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
 | Architect | `architect` | Fable 5.2 High | Read-only consultation on material architectural or requirements uncertainty |
 | Coder | `coder` | Opus 5.5 Medium | Substantial separable implementation and focused checks |
 | Reviewer | `review` | Astra 6.2 Medium | Fresh independent assessment of the specified change |
@@ -50,9 +50,10 @@ a dependent task. See [workstreams](docs/workstreams.md).
   [Switchboard](https://github.com/christian-taillon/opencode-switchboard).
   Explicit requests only; Antigravity is command-only, never an automatic fallback.
 
-Native Anthropic models run directly inside OpenCode. The `claude` adapter instead
-delegates to the separate Claude Code CLI; choosing Opus for `lead` does not
-invoke that adapter. Routine GitHub work stays with Lead through `gh`.
+Architect and Coder use OpenCode's `claude-agent` provider, which runs the model
+through Claude Code while OpenCode keeps the session, tools, and compaction. The
+`claude` adapter instead delegates a separate Claude Code session; selecting
+Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lead through `gh`.
 
 ## Contained workflow
 

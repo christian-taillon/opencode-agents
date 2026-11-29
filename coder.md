@@ -1,7 +1,7 @@
 ---
 description: Terminal implementation worker for substantial separable outcomes; validate own changes and return evidence. No Git publication or child agents.
 mode: subagent
-model: anthropic/claude-opus-5-5#medium
+model: claude-agent/opus#medium
 permissions:
 - action: '*'
   resource: '*'

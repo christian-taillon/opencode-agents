@@ -1,7 +1,7 @@
 ---
 description: Default outcome owner; autonomously plan, implement, delegate, integrate, verify, and manage authorized Git work. Use workstream for substantial accepted work.
 mode: all
-model: openai/gpt-6.2-astra#medium
+model: openai/gpt-6.2-sol#high
 permissions:
 - action: '*'
   resource: '*'

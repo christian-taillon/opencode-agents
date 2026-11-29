@@ -1,7 +1,7 @@
 ---
 description: Read-only architectural consultant for material uncertainty; inspect accepted contracts and source, use relevant planning skills, return options, recommendation, acceptance criteria, and unresolved decisions to the lead. No implementation or child agents.
 mode: subagent
-model: anthropic/claude-fable-5-2#high
+model: claude-agent/fable#high
 permissions:
 - action: "*"
   resource: "*"

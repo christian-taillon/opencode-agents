@@ -1,10 +1,10 @@
 {
   "default_agent": "lead",
-  "model": "openai/gpt-6.2-astra",
+  "model": "openai/gpt-6.2-sol",
   "providers": {"openai": {}, "ollama": {}},
   "agents": {
-    "build": {"mode": "primary", "model": "anthropic/claude-opus-5-5#medium"},
-    "plan": {"mode": "primary", "model": "anthropic/claude-fable-5-2#high", "permissions": [
+    "build": {"mode": "primary", "model": "claude-agent/opus#medium"},
+    "plan": {"mode": "primary", "model": "claude-agent/fable#high", "permissions": [
       {"action": "shell", "resource": "*", "effect": "ask"},
       {"action": "shell", "resource": "git push --force*", "effect": "deny"},
       {"action": "shell", "resource": "git push -f *", "effect": "deny"},
