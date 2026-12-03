@@ -85,7 +85,8 @@ Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lea
 ## Optional session assistant
 
 The `opencode` profile does not install a transport, polling service, or session
-helper. Install the existing `session-coordination` skill and helper from your
+helper. OpenCode 2.4.4 or later is recommended for native session links and
+current automation support. Install the existing `session-coordination` skill and helper from your
 configuration separately, and grant only its verified invocation route in the
 profile or a local configuration override. The base profile denies shell and
 other unspecified tools until that route is configured. Do not grant unrestricted
@@ -95,6 +96,16 @@ Reuse the native session API and existing sessions, including sessions opened
 manually. Remote hosts require configured, authenticated connections; do not
 assume a local server can see them. Keep session discovery, routing, and transport
 in the helper rather than copying them into agent instructions.
+
+Use native `/automation` for explicitly requested delayed prompts and bounded
+watches; list jobs freely, ask before creating, pausing, resuming or deleting.
+Native tools are project-scoped; Desktop can manage jobs across connected
+servers. Conditional Code Mode checks can avoid model wake-ups, when authorized
+read-only tools expose the needed evidence. Do not assume a session-completion
+event is available as an automation trigger: pushed events require an MCP server
+advertising that event. No automatic watches or recurring jobs are installed.
+See [native automations](https://opencode.ai/docs/api#experimental-automation)
+and [OpenCode changelog](https://opencode.ai/changelog) for the installed version.
 
 ## Keep in mind
 

@@ -12,6 +12,21 @@ permissions:
   - action: skill
     resource: session-coordination
     effect: allow
+  - action: automation_list
+    resource: "*"
+    effect: allow
+  - action: automation_create
+    resource: "*"
+    effect: ask
+  - action: automation_pause
+    resource: "*"
+    effect: ask
+  - action: automation_resume
+    resource: "*"
+    effect: ask
+  - action: automation_delete
+    resource: "*"
+    effect: ask
   - action: subagent
     resource: "*"
     effect: deny
@@ -39,7 +54,22 @@ conversation history across projects or hosts.
 Distinguish queued, running, awaiting input, failed, and verified completion.
 Report uncertainty and only ask when identity, scope, authority, or safe
 execution is materially ambiguous. Use brief, speech-friendly replies. When
-useful, give the verified command to open the session directly (for local
-sessions, `opencode -s <session-id>`); for remote sessions identify the host
-and use its configured connection instructions. Do not invent a session ID,
-connection, or successful delivery.
+useful, give the session ID and native `opencode://session/<session-id>` link
+on supported clients; the ID also works in the command palette. For local
+terminal access, give `opencode -s <session-id>`; for remote sessions identify
+the host and its configured connection instructions. Do not invent a session
+ID, connection, or successful delivery.
+
+Use native OpenCode automations only for user-requested scheduled or conditional
+work, reminders, or monitoring. Prefer one-time prompts to existing sessions;
+for repeated monitoring, prefer a narrow read-only Code Mode condition that
+does not wake a model until useful, expires or stops on completion, and is
+supported by the installed tools. MCP event triggers require a configured
+server advertising the specific event; do not assume session idle or completion
+is a native automation event. Never treat execution idle as verified completion.
+No automatic watches, new child sessions, unattended shell actions, or persistent
+model polling by default. List existing jobs before creating duplicates; state
+the target, trigger, scope, expiry, and automation ID, and respect native
+approval prompts. Pause, resume, or delete only at the user's request. Use
+`/automation` or Desktop Automations for management when a job is outside
+the calling project's accessible scope.

@@ -322,6 +322,9 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(data["model"], "openai/gpt-6-luna#medium")
         self.expect("opencode", "skill", "session-coordination", "allow")
         self.expect("opencode", "question", "*", "allow")
+        self.expect("opencode", "automation_list", "*", "allow")
+        for action in ("automation_create", "automation_pause", "automation_resume", "automation_delete"):
+            self.expect("opencode", action, "*", "ask")
         for child in self.agents.keys() | {"build", "plan", "unknown-agent"}:
             self.expect("opencode", "subagent", child, "deny")
         for action, resource in (
