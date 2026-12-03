@@ -32,7 +32,7 @@ RETIRED = {
     "contained-code-local",
     PREVIOUS_CLOUDFLARE,
 }
-PRIMARIES = {"lead", "contained", "contained-local"}
+PRIMARIES = {"lead", "contained", "contained-local", "opencode"}
 ADAPTERS = {"claude", "antigravity"}
 LEAVES = {
     "architect",
@@ -315,6 +315,25 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(self.agents["lead"]["mode"], "all")
         self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.1-sol#high")
         self.assertEqual(self.agents["cloudflare"]["mode"], "all")
+
+    def test_optional_session_assistant(self):
+        data = self.agents["opencode"]
+        self.assertEqual(data["mode"], "primary")
+        self.assertEqual(data["model"], "openai/gpt-6-luna#medium")
+        self.expect("opencode", "skill", "session-coordination", "allow")
+        self.expect("opencode", "question", "*", "allow")
+        for child in self.agents.keys() | {"build", "plan", "unknown-agent"}:
+            self.expect("opencode", "subagent", child, "deny")
+        for action, resource in (
+            ("edit", "src/main.py"),
+            ("shell", "git push origin"),
+            ("shell", "sudo ls"),
+            ("shell", "python3 -c synthetic"),
+            ("execute", "*"),
+            ("skill", "implement-small"),
+            ("read", ".env"),
+        ):
+            self.expect("opencode", action, resource, "deny")
 
     def test_flat_routes_and_depth(self):
         self.assertTrue(

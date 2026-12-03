@@ -42,6 +42,9 @@ a dependent task. See [workstreams](docs/workstreams.md).
 
 ## Optional profiles
 
+- `opencode`: optional session-aware primary; find, inspect, start, resume, and message
+  existing sessions through an installed `session-coordination` skill. Lead remains
+  the default and each engineering session retains its own context and authority.
 - `adversarial`: deeper failure hunting when a normal review leaves a specific risk.
 - `operations` / `utility`: substantial noisy execution or mechanical work.
 - `github` / `cloudflare` / `config`: platform and OpenCode specialists.
@@ -78,6 +81,20 @@ Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lea
   preserve existing sessions, and remove the stale installed profile only when safe.
   `contained-local.md` replaces `contained-code-local.md`; remove the old
   profile and update references. Stage outside live configuration before activation.
+
+## Optional session assistant
+
+The `opencode` profile does not install a transport, polling service, or session
+helper. Install the existing `session-coordination` skill and helper from your
+configuration separately, and grant only its verified invocation route in the
+profile or a local configuration override. The base profile denies shell and
+other unspecified tools until that route is configured. Do not grant unrestricted
+shell or native subagent access to make the helper work.
+
+Reuse the native session API and existing sessions, including sessions opened
+manually. Remote hosts require configured, authenticated connections; do not
+assume a local server can see them. Keep session discovery, routing, and transport
+in the helper rather than copying them into agent instructions.
 
 ## Keep in mind
 
