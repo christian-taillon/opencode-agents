@@ -84,23 +84,23 @@ Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lea
 
 ## Optional session assistant
 
-The `opencode` profile does not install a transport, polling service, or session
-helper. OpenCode 2.4.4 or later is recommended for native session links and
-current automation support. Install the existing `session-coordination` skill and helper from your
-configuration separately, and grant only its verified invocation route in the
-profile or a local configuration override. The base profile denies shell and
-other unspecified tools until that route is configured. Do not grant unrestricted
-shell or native subagent access to make the helper work.
+Use OpenCode 2.4.4 or later. Install the
+[session-coordination helper and commands](https://github.com/christian-taillon/opencode-coordinator)
+separately, then select `opencode` as the primary agent in a session when you
+want assistance. Lead stays the default. The profile allows the exact quick
+inventory command and asks before other direct helper calls. It does not grant
+general shell, raw API, or native subagent access.
 
 Reuse the native session API and existing sessions, including sessions opened
 manually. Remote hosts require configured, authenticated connections; do not
 assume a local server can see them. Keep session discovery, routing, and transport
 in the helper rather than copying them into agent instructions.
 
-Use native `/automation` for explicitly requested delayed prompts and bounded
-watches; list jobs freely, ask before creating, pausing, resuming or deleting.
-Native tools are project-scoped; Desktop can manage jobs across connected
-servers. Conditional Code Mode checks can avoid model wake-ups, when authorized
+Use native `/automation` to list the current project's jobs. OpenCode 2.4.4
+exposes mutation tools with `ask` but did not prompt during a live creation test.
+This profile hides create, pause, resume, and delete until native approval is
+verified. Manage changes yourself in Desktop Automations on the owning server.
+Conditional Code Mode checks can avoid model wake-ups when authorized
 read-only tools expose the needed evidence. Do not assume a session-completion
 event is available as an automation trigger: pushed events require an MCP server
 advertising that event. No automatic watches or recurring jobs are installed.

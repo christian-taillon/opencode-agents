@@ -322,9 +322,31 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(data["model"], "openai/gpt-6-luna#medium")
         self.expect("opencode", "skill", "session-coordination", "allow")
         self.expect("opencode", "question", "*", "allow")
+        helper = "~/.config/opencode/skills/session-coordination/scripts/sessions"
+        self.expect("opencode", "shell", f"{helper} overview", "allow")
+        for command in (
+            "show ses_fixture",
+            "send ses_fixture queue -",
+            "--server fixture recent",
+        ):
+            self.expect("opencode", "shell", f"{helper} {command}", "ask")
         self.expect("opencode", "automation_list", "*", "allow")
-        for action in ("automation_create", "automation_pause", "automation_resume", "automation_delete"):
-            self.expect("opencode", action, "*", "ask")
+        for action in (
+            "automation_create",
+            "automation_pause",
+            "automation_resume",
+            "automation_delete",
+        ):
+            self.expect("opencode", action, "*", "deny")
+        for name in (
+            "contained",
+            "contained-local",
+            "contained-net-research",
+            "contained-text-only",
+            "gated-direct",
+        ):
+            for action in ("list", "create", "pause", "resume", "delete"):
+                self.expect(name, f"automation_{action}", "*", "deny")
         for child in self.agents.keys() | {"build", "plan", "unknown-agent"}:
             self.expect("opencode", "subagent", child, "deny")
         for action, resource in (
@@ -332,6 +354,7 @@ class ConfigContracts(unittest.TestCase):
             ("shell", "git push origin"),
             ("shell", "sudo ls"),
             ("shell", "python3 -c synthetic"),
+            ("shell", "opencode api session.list"),
             ("execute", "*"),
             ("skill", "implement-small"),
             ("read", ".env"),
@@ -355,9 +378,7 @@ class ConfigContracts(unittest.TestCase):
                     if r["effect"] != "deny":
                         self.assertIn(r["resource"], LEAVES | {"contained-local"})
                         if r["resource"] in ADAPTERS:
-                            self.assertEqual(
-                                (name, r["resource"]), ("lead", "claude")
-                            )
+                            self.assertEqual((name, r["resource"]), ("lead", "claude"))
                         self.assertIn(
                             self.agents[r["resource"]]["mode"], {"all", "subagent"}
                         )
@@ -645,11 +666,15 @@ class ConfigContracts(unittest.TestCase):
         self.expect("lead", "subagent", "architect", "allow")
         for skill in ("research", "domain-modeling", "codebase-design", "to-spec"):
             self.expect("architect", "skill", skill, "allow")
-        for action, resource in (("edit", "src/main.py"), ("subagent", "coder"),
-                                 ("skill", "implement-small"), ("execute", "*"),
-                                 ("shell", "git commit -m synthetic"),
-                                 ("shell", "git push origin"),
-                                 ("shell", "gh pr create --draft")):
+        for action, resource in (
+            ("edit", "src/main.py"),
+            ("subagent", "coder"),
+            ("skill", "implement-small"),
+            ("execute", "*"),
+            ("shell", "git commit -m synthetic"),
+            ("shell", "git push origin"),
+            ("shell", "gh pr create --draft"),
+        ):
             self.expect("architect", action, resource, "deny")
         self.expect("architect", "read", "src/main.py", "allow")
         self.expect("architect", "read", ".env", "deny")
@@ -661,7 +686,11 @@ class ConfigContracts(unittest.TestCase):
         self.expect("review", "skill", "implement-small", "deny")
         self.expect("review", "edit", "src/main.py", "deny")
         self.expect("review", "subagent", "coder", "deny")
-        for command in ("git commit -m synthetic", "git push origin", "sh -c synthetic"):
+        for command in (
+            "git commit -m synthetic",
+            "git push origin",
+            "sh -c synthetic",
+        ):
             self.expect("review", "shell", command, "deny")
 
     def test_lead_owns_routine_git(self):
