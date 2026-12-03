@@ -77,7 +77,7 @@ For agent definitions, use current OpenCode 2 structures including ordered `perm
 
 Prefer native V2 names in new configuration: `permissions`, `shell`, `subagent`, and `agents`. V1 forms may still be translated for compatibility, but do not introduce new legacy `permission`, `bash`, `task`, or `agent` configuration when authoring V2-native changes.
 
-For the flat primary-to-leaf topology, use `experimental.subagent_depth: 1`, verified against installed V2.0.26 schema and runner. Top-level `subagent_depth` is unsupported there. Recheck the installed schema on upgrades; source/static checks do not qualify a running server.
+Preserve the installation's `experimental.subagent_depth` and its allowed routes unless the user changes the topology. The depth is a ceiling; ordered agent rules still decide which children may be launched. Recheck the installed schema and effective settings on upgrades.
 
 Do not publish resolved diagnostics, API keys, tokens, or environment-provided credentials. Keep examples concise and separate global configuration from project-local policy.
 

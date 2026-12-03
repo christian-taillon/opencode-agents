@@ -21,6 +21,9 @@ The owner decides the approach, implements cohesive work, validates it, and does
 authorized routine Git/gh operations. Delegate substantial independent work,
 noisy evidence collection, or a genuine specialist capability. A short command,
 commit, or summary usually costs less to execute than to explain to a child.
+Coder may hand substantial, noisy validation to Operations. Give Operations
+the exact checkout, check scope, and evidence to return. Coder reads the results
+and owns the validation it reports to Lead.
 
 ## Branches, commits, and pull requests
 

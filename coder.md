@@ -1,5 +1,5 @@
 ---
-description: Terminal implementation worker for substantial separable outcomes; validate own changes and return evidence. No Git publication or child agents.
+description: Implementation worker for substantial separable outcomes; own validation and return evidence. May delegate substantial, noisy validation to operations only. No Git publication.
 mode: subagent
 model: claude-agent/opus#medium
 permissions:
@@ -48,6 +48,9 @@ permissions:
 - action: subagent
   resource: '*'
   effect: deny
+- action: subagent
+  resource: operations
+  effect: allow
 - action: shell
   resource: git commit*
   effect: deny

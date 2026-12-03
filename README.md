@@ -19,8 +19,10 @@ Install the profiles you use; models and permissions live in each agent file.
 Give Lead an objective and authority in ordinary language. It owns the work
 without required phase commands or a separate manager. Use a child only when
 independence, substantial isolation, or specialist expertise justifies it.
-Architect, Coder, and Reviewer are terminal children. Coder does not commit or
-publish; Lead owns integration and the authorized Git lifecycle.
+Coder may delegate substantial, noisy validation to Operations and still owns
+its validation evidence. Architect, Reviewer, and Operations are terminal.
+Coder does not commit or publish; Lead owns integration and the authorized Git
+lifecycle.
 
 Leave the bodies of `lead.md`, `architect.md`, `coder.md`, and `review.md` empty.
 OpenCode uses an agent body as a replacement system prompt; empty bodies
@@ -76,7 +78,8 @@ Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lea
   - Global: `~/.config/opencode/agents/`
   - Project: `.opencode/agents/`
 - Review permissions and project overrides before use.
-- In global configuration, keep `experimental.subagent_depth: 1` for terminal children.
+- The shared configuration sets `experimental.subagent_depth: 2`. This is a
+  ceiling; each profile's permissions still determine which routes are available.
 - Upgrading? `lead.md` replaces `direct.md`; update default and command references,
   preserve existing sessions, and remove the stale installed profile only when safe.
   `contained-local.md` replaces `contained-code-local.md`; remove the old

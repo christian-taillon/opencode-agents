@@ -36,7 +36,6 @@ PRIMARIES = {"lead", "contained", "contained-local", "opencode"}
 ADAPTERS = {"claude", "antigravity"}
 LEAVES = {
     "architect",
-    "coder",
     "review",
     "adversarial",
     "utility",
@@ -50,6 +49,7 @@ LEAVES = {
     "contained-net-research",
     "contained-text-only",
 }
+WORKERS = LEAVES | {"coder"}
 FIELDS = {
     "model",
     "request",
@@ -179,7 +179,7 @@ class ConfigContracts(unittest.TestCase):
 
     def test_effective_ordered_boundaries(self):
         for name in self.agents:
-            if name not in PRIMARIES:
+            if name in LEAVES:
                 for child in self.agents:
                     self.expect(name, "subagent", child, "deny")
             if name not in ADAPTERS:
@@ -251,6 +251,8 @@ class ConfigContracts(unittest.TestCase):
         for name in ADAPTERS:
             self.assertEqual(self.agents[name]["mode"], "subagent")
             self.assertEqual(self.agents[name]["model"], "openai/gpt-6-luna#high")
+            self.expect(name, "skill", "external-harness-policy", "allow")
+            self.expect(name, "skill", "session-coordination", "deny")
 
     def test_explicit_claude_request_route(self):
         self.expect("lead", "subagent", "claude", "allow")
@@ -308,7 +310,7 @@ class ConfigContracts(unittest.TestCase):
                 self.assertIn(rule["effect"], {"allow", "ask", "deny"})
 
     def test_inventory_and_defaults(self):
-        self.assertEqual(set(self.agents), PRIMARIES | LEAVES)
+        self.assertEqual(set(self.agents), PRIMARIES | WORKERS)
         self.assertFalse(RETIRED & set(self.config.get("agents", {})))
         self.assertEqual(self.config.get("default_agent"), "lead")
         self.assertEqual(self.config.get("model"), "openai/gpt-6.2-sol")
@@ -361,11 +363,11 @@ class ConfigContracts(unittest.TestCase):
         ):
             self.expect("opencode", action, resource, "deny")
 
-    def test_flat_routes_and_depth(self):
+    def test_selective_routes_and_depth(self):
         self.assertTrue(
             "subagent_depth" not in self.config, "Unsupported top-level depth"
         )
-        self.assertEqual(self.config.get("experimental", {}).get("subagent_depth"), 1)
+        self.assertEqual(self.config.get("experimental", {}).get("subagent_depth"), 2)
         for name, data in self.agents.items():
             routes = [r for r in data["permissions"] if r["action"] == "subagent"]
             with self.subTest(agent=name):
@@ -376,7 +378,7 @@ class ConfigContracts(unittest.TestCase):
                     )
                 for r in routes:
                     if r["effect"] != "deny":
-                        self.assertIn(r["resource"], LEAVES | {"contained-local"})
+                        self.assertIn(r["resource"], WORKERS | {"contained-local"})
                         if r["resource"] in ADAPTERS:
                             self.assertEqual((name, r["resource"]), ("lead", "claude"))
                         self.assertIn(
@@ -387,7 +389,7 @@ class ConfigContracts(unittest.TestCase):
                 if r["action"] == "subagent" and r["effect"] != "deny":
                     self.assertIn(name, PRIMARIES)
                     self.assertIn(
-                        r["resource"], (LEAVES | {"contained-local"}) - ADAPTERS
+                        r["resource"], (WORKERS | {"contained-local"}) - ADAPTERS
                     )
         expected = {
             "architect",
@@ -400,15 +402,23 @@ class ConfigContracts(unittest.TestCase):
             "github",
             "cloudflare",
         }
-        for name in ("lead",):
+        for name, allowed in {
+            "lead": expected | {"claude"},
+            "coder": {"operations"},
+        }.items():
             self.assertEqual(
                 {
                     r["resource"]
                     for r in self.agents[name]["permissions"]
-                    if r["action"] == "subagent" and r["effect"] == "allow"
+                    if r["action"] == "subagent" and r["effect"] != "deny"
                 },
-                expected | ({"claude"} if name == "lead" else set()),
+                allowed,
             )
+            for target in self.agents.keys() | {"build", "plan", "unknown-agent"}:
+                self.expect(
+                    name, "subagent", target, "allow" if target in allowed else "deny"
+                )
+        self.expect("build", "subagent", "coder", "allow")
 
     def test_boundaries(self):
         for name, data in self.agents.items():
@@ -615,7 +625,7 @@ class ConfigContracts(unittest.TestCase):
                             for r in data.get("permissions", [])
                         )
                     )
-                if name in LEAVES:
+                if name in WORKERS:
                     for rule in data.get("permissions", []):
                         self.assertFalse(
                             rule["action"] == "*" and rule["effect"] != "deny"
