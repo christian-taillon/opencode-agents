@@ -241,9 +241,10 @@ class ConfigContracts(unittest.TestCase):
     def test_core_model_preferences(self):
         for name, model in (
             ("lead", "openai/gpt-6.2-sol#high"),
-            ("architect", "claude-agent/fable#high"),
+            ("architect", "claude-agent/fable#xhigh"),
             ("coder", "claude-agent/opus#medium"),
             ("review", "openai/gpt-6.2-astra#medium"),
+            ("utility", "claude-agent/haiku#medium"),
         ):
             with self.subTest(agent=name):
                 self.assertEqual(self.agents[name]["model"], model)

@@ -12,7 +12,7 @@ Install the profiles you use; models and permissions live in each agent file.
 | Role | Agent | Starting model | Work |
 | --- | --- | --- | --- |
 | Lead | `lead` | Sol 6.2 High | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
-| Architect | `architect` | Fable 5.2 High | Read-only consultation on material architectural or requirements uncertainty |
+| Architect | `architect` | Fable 5.2 Xhigh | Read-only consultation on material architectural or requirements uncertainty |
 | Coder | `coder` | Opus 5.5 Medium | Substantial separable implementation and focused checks |
 | Reviewer | `review` | Astra 6.2 Medium | Fresh independent assessment of the specified change |
 
@@ -48,7 +48,7 @@ a dependent task. See [workstreams](docs/workstreams.md).
   sessions, launch independent sessions in batches, or delegate to native specialists.
   Lead remains the default and each engineering session retains its own context and authority.
 - `adversarial`: deeper failure hunting when a normal review leaves a specific risk.
-- `operations` / `utility`: substantial noisy execution or mechanical work.
+- `operations` / `utility`: substantial noisy execution on Luna High, or mechanical work on Haiku 5.5 Medium.
 - `github` / `cloudflare` / `config`: platform and OpenCode specialists.
 - `gated-direct` / `tutor`: approval-heavy work or guided learning.
 - `claude` / `antigravity`: external adapters through

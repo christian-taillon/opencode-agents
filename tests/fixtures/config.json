@@ -4,7 +4,7 @@
   "providers": {"openai": {}, "ollama": {}},
   "agents": {
     "build": {"mode": "primary", "model": "claude-agent/opus#medium"},
-    "plan": {"mode": "primary", "model": "claude-agent/fable#high", "permissions": [
+    "plan": {"mode": "primary", "model": "claude-agent/fable#xhigh", "permissions": [
       {"action": "shell", "resource": "*", "effect": "ask"},
       {"action": "shell", "resource": "git push --force*", "effect": "deny"},
       {"action": "shell", "resource": "git push -f *", "effect": "deny"},
