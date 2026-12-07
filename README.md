@@ -44,9 +44,9 @@ a dependent task. See [workstreams](docs/workstreams.md).
 
 ## Optional profiles
 
-- `opencode`: optional session-aware primary; find, inspect, start, resume, and message
-  existing sessions through an installed `session-coordination` skill. Lead remains
-  the default and each engineering session retains its own context and authority.
+- `opencode`: optional session coordinator; inspect, resume, and message existing
+  sessions, launch independent sessions in batches, or delegate to native specialists.
+  Lead remains the default and each engineering session retains its own context and authority.
 - `adversarial`: deeper failure hunting when a normal review leaves a specific risk.
 - `operations` / `utility`: substantial noisy execution or mechanical work.
 - `github` / `cloudflare` / `config`: platform and OpenCode specialists.
@@ -90,9 +90,15 @@ Opus for `lead` does not invoke that adapter. Routine GitHub work stays with Lea
 Use OpenCode 2.4.4 or later. Install the
 [session-coordination helper and commands](https://github.com/christian-taillon/opencode-coordinator)
 separately, then select `opencode` as the primary agent in a session when you
-want assistance. Lead stays the default. The profile allows the exact quick
-inventory command and asks before other direct helper calls. It does not grant
-general shell, raw API, or native subagent access.
+want assistance. The profile inherits shared tool permissions, so session helper
+calls have no coordinator-specific approval prompt. It can delegate bounded work
+to the same native specialists as Lead, excluding external adapters.
+
+To launch new sessions, the coordinator checks available agent profiles in the
+target project. It can start a new Lead session without an existing Lead session
+or use a suitable available primary agent when Lead is absent and no agent was
+specified. For multiple independent assignments it starts separate sessions and
+uses separate worktrees for concurrent writers.
 
 Reuse the native session API and existing sessions, including sessions opened
 manually. Remote hosts require configured, authenticated connections; do not

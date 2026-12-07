@@ -205,6 +205,7 @@ class ConfigContracts(unittest.TestCase):
             "cloudflare",
             "gated-direct",
             "contained-local",
+            "opencode",
             "plan",
             "build",
         ):
@@ -325,13 +326,27 @@ class ConfigContracts(unittest.TestCase):
         self.expect("opencode", "skill", "session-coordination", "allow")
         self.expect("opencode", "question", "*", "allow")
         helper = "~/.config/opencode/skills/session-coordination/scripts/sessions"
-        self.expect("opencode", "shell", f"{helper} overview", "allow")
         for command in (
+            "overview",
             "show ses_fixture",
             "send ses_fixture queue -",
             "--server fixture recent",
+            "--server fixture agents /synthetic/worktree",
+            "start --directory /synthetic/worktree --agent build --title fixture -",
         ):
-            self.expect("opencode", "shell", f"{helper} {command}", "ask")
+            self.expect("opencode", "shell", f"{helper} {command}", "allow")
+        self.expect(
+            "opencode", "shell", "git worktree add /synthetic/worktree", "allow"
+        )
+        self.expect("opencode", "read", "src/main.py", "allow")
+        self.expect("opencode", "edit", "src/main.py", "allow")
+        for path in (
+            ".env",
+            "config.env",
+            "src/.env.local",
+            "/xdg/opencode/service.json",
+        ):
+            self.expect("opencode", "read", path, "deny")
         self.expect("opencode", "automation_list", "*", "allow")
         for action in (
             "automation_create",
@@ -349,19 +364,6 @@ class ConfigContracts(unittest.TestCase):
         ):
             for action in ("list", "create", "pause", "resume", "delete"):
                 self.expect(name, f"automation_{action}", "*", "deny")
-        for child in self.agents.keys() | {"build", "plan", "unknown-agent"}:
-            self.expect("opencode", "subagent", child, "deny")
-        for action, resource in (
-            ("edit", "src/main.py"),
-            ("shell", "git push origin"),
-            ("shell", "sudo ls"),
-            ("shell", "python3 -c synthetic"),
-            ("shell", "opencode api session.list"),
-            ("execute", "*"),
-            ("skill", "implement-small"),
-            ("read", ".env"),
-        ):
-            self.expect("opencode", action, resource, "deny")
 
     def test_selective_routes_and_depth(self):
         self.assertTrue(
@@ -405,6 +407,7 @@ class ConfigContracts(unittest.TestCase):
         for name, allowed in {
             "lead": expected | {"claude"},
             "coder": {"operations"},
+            "opencode": expected,
         }.items():
             self.assertEqual(
                 {
@@ -422,6 +425,9 @@ class ConfigContracts(unittest.TestCase):
 
     def test_boundaries(self):
         for name, data in self.agents.items():
+            if name == "opencode":
+                self.assertFalse(any(r["action"] == "*" for r in data["permissions"]))
+                continue
             self.assertEqual(
                 data["permissions"][0],
                 {"action": "*", "resource": "*", "effect": "deny"},
