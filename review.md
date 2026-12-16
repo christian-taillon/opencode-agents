@@ -1,7 +1,7 @@
 ---
 description: Independent reviewer; inspect the assigned code and acceptance, report material findings with evidence and remaining gaps. Load code-review when available; no source edits or child agents.
 mode: subagent
-model: openai/gpt-6.2-astra#medium
+model: openai/gpt-6.3-astra#medium
 steps: 32
 permissions:
   - action: "*"
@@ -18,6 +18,9 @@ permissions:
     effect: allow
   - action: "grep"
     resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "https://crates.io/api/v1/crates/*"
     effect: allow
   - action: skill
     resource: code-review
@@ -42,6 +45,21 @@ permissions:
     effect: allow
   - action: "shell"
     resource: "git check-ignore *"
+    effect: allow
+  - action: shell
+    resource: "git tag --list"
+    effect: allow
+  - action: shell
+    resource: "git tag --list -- *"
+    effect: allow
+  - action: shell
+    resource: "git tag -l"
+    effect: allow
+  - action: shell
+    resource: "git tag -l -- *"
+    effect: allow
+  - action: shell
+    resource: "git ls-remote --tags -- origin *"
     effect: allow
   - action: "shell"
     resource: "cargo test *"
@@ -105,6 +123,24 @@ permissions:
     effect: allow
   - action: shell
     resource: "gh search issues *"
+    effect: allow
+  - action: shell
+    resource: "gh run view *"
+    effect: allow
+  - action: shell
+    resource: "gh pr view *"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff *"
+    effect: allow
+  - action: shell
+    resource: "gh pr checks *"
+    effect: allow
+  - action: shell
+    resource: "python3 /home/christian/github/telltale/.opencode/worktrees/release-0.8.3/scripts/version-consistency-check"
+    effect: allow
+  - action: shell
+    resource: "python3 /home/christian/github/telltale/.opencode/worktrees/release-0.8.3/scripts/version-consistency-check --pre-tag --tag v0.8.3"
     effect: allow
   - action: edit
     resource: "*"

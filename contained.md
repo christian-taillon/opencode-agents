@@ -1,7 +1,7 @@
 ---
 description: Planning coordinator that separates sanitized web research from local workers; no direct web tools, edits, or shell.
 mode: all
-model: openai/gpt-6.1-sol#medium
+model: openai/gpt-6.3-astra#medium
 permissions:
   - action: "*"
     resource: "*"

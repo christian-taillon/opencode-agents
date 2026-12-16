@@ -1,11 +1,12 @@
 ---
 description: Default outcome owner; autonomously plan, implement, delegate, integrate, verify, and manage authorized Git work. Use workstream for substantial accepted work.
 mode: all
-model: openai/gpt-6.2-sol#high
+model: openai/gpt-6.3-astra#medium
 permissions:
-- action: '*'
-  resource: '*'
-  effect: deny
+# Temporarily inherit shared tool defaults.
+# - action: '*'
+#   resource: '*'
+#   effect: deny
 - action: external_directory
   resource: '*'
   effect: ask
@@ -47,6 +48,9 @@ permissions:
   effect: allow
 - action: skill
   resource: customize-opencode
+  effect: deny
+- action: subagent
+  resource: '*'
   effect: deny
 - action: subagent
   resource: utility

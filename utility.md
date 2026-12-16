@@ -3,9 +3,10 @@ description: Mechanical utility worker for explicit low-risk edits, commands, fo
 mode: subagent
 model: claude-agent/haiku#medium
 permissions:
-  - action: "*"
-    resource: "*"
-    effect: deny
+  # Temporarily inherit shared tool defaults.
+  # - action: "*"
+  #   resource: "*"
+  #   effect: deny
   - action: "external_directory"
     resource: "*"
     effect: ask

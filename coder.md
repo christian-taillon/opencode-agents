@@ -1,11 +1,12 @@
 ---
-description: Implementation worker for substantial separable outcomes; own validation and return evidence. May delegate substantial, noisy validation to operations only. No Git publication.
+description: Implementation worker for substantial separable outcomes; own validation and return evidence. Make logical local commits on the assigned branch when explicitly authorized; no Git publication. May delegate substantial, noisy validation to operations only.
 mode: subagent
 model: claude-agent/opus#medium
 permissions:
-- action: '*'
-  resource: '*'
-  effect: deny
+# Temporarily inherit shared tool defaults.
+# - action: '*'
+#   resource: '*'
+#   effect: deny
 - action: external_directory
   resource: '*'
   effect: ask
@@ -52,7 +53,25 @@ permissions:
   resource: operations
   effect: allow
 - action: shell
-  resource: git commit*
+  resource: git commit *
+  effect: allow
+- action: shell
+  resource: git commit *--author=*
+  effect: ask
+- action: shell
+  resource: git commit* --author *
+  effect: ask
+- action: shell
+  resource: git commit* --amend*
+  effect: deny
+- action: shell
+  resource: git commit* --no-verify*
+  effect: deny
+- action: shell
+  resource: git commit* -n *
+  effect: deny
+- action: shell
+  resource: git commit* --no-gpg-sign*
   effect: deny
 - action: shell
   resource: git push*

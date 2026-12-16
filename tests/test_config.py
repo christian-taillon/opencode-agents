@@ -33,6 +33,7 @@ RETIRED = {
     PREVIOUS_CLOUDFLARE,
 }
 PRIMARIES = {"lead", "contained", "contained-local", "opencode"}
+DEFAULT_ALLOW_AGENTS = {"lead", "coder", "operations", "utility"}
 ADAPTERS = {"claude", "antigravity"}
 LEAVES = {
     "architect",
@@ -240,10 +241,10 @@ class ConfigContracts(unittest.TestCase):
 
     def test_core_model_preferences(self):
         for name, model in (
-            ("lead", "openai/gpt-6.2-sol#high"),
+            ("lead", "openai/gpt-6.3-astra#medium"),
             ("architect", "claude-agent/fable#xhigh"),
             ("coder", "claude-agent/opus#medium"),
-            ("review", "openai/gpt-6.2-astra#medium"),
+            ("review", "openai/gpt-6.3-astra#medium"),
             ("utility", "claude-agent/haiku#medium"),
         ):
             with self.subTest(agent=name):
@@ -315,9 +316,9 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(set(self.agents), PRIMARIES | WORKERS)
         self.assertFalse(RETIRED & set(self.config.get("agents", {})))
         self.assertEqual(self.config.get("default_agent"), "lead")
-        self.assertEqual(self.config.get("model"), "openai/gpt-6.2-sol")
+        self.assertEqual(self.config.get("model"), "openai/gpt-6.3-astra")
         self.assertEqual(self.agents["lead"]["mode"], "all")
-        self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.1-sol#high")
+        self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.3-astra#low")
         self.assertEqual(self.agents["cloudflare"]["mode"], "all")
 
     def test_optional_session_assistant(self):
@@ -426,7 +427,7 @@ class ConfigContracts(unittest.TestCase):
 
     def test_boundaries(self):
         for name, data in self.agents.items():
-            if name == "opencode":
+            if name in DEFAULT_ALLOW_AGENTS | {"opencode"}:
                 self.assertFalse(any(r["action"] == "*" for r in data["permissions"]))
                 continue
             self.assertEqual(
@@ -440,7 +441,7 @@ class ConfigContracts(unittest.TestCase):
             self.expect(name, "shell", "npm test", "deny")
         self.expect("github", "github_create_pull_request", "*", "allow")
         self.expect("cloudflare", "cloudflare-api_request", "*", "allow")
-        for name in ("coder", "utility", "operations"):
+        for name in ("utility", "operations"):
             for command in ("git commit -m synthetic", "git push origin"):
                 self.expect(name, "shell", command, "deny")
         self.expect("gated-direct", "shell", "uv run pytest", "ask")
@@ -458,6 +459,19 @@ class ConfigContracts(unittest.TestCase):
                 "customize-opencode",
                 "allow" if name == "config" else "deny",
             )
+
+    def test_work_profiles_inherit_tool_defaults(self):
+        for name in DEFAULT_ALLOW_AGENTS:
+            self.expect(name, "actra_fixture_search", "*", "allow")
+            self.expect(name, "unknown-fixture-tool", "*", "allow")
+            self.expect(name, "external_directory", "/synthetic/outside/*", "ask")
+            for action in (
+                "automation_create",
+                "automation_pause",
+                "automation_resume",
+                "automation_delete",
+            ):
+                self.expect(name, action, "*", "deny")
 
     def test_contained_modes_and_routes(self):
         expected = {
@@ -718,11 +732,32 @@ class ConfigContracts(unittest.TestCase):
             "gh pr create --draft",
         ):
             self.expect("lead", "shell", command, "allow")
-        # A native prompt must not turn a worker into a lifecycle agent.
-        for command in ("git commit -m synthetic", "git push origin"):
-            self.expect("coder", "shell", command, "deny")
         self.expect("lead", "subagent", "lead", "deny")
         self.expect("lead", "subagent", "autopilot", "deny")
+
+    def test_coder_local_commit_permissions(self):
+        for command in (
+            "git commit -m synthetic",
+            "git commit -s -m synthetic",
+            "git commit -S -m synthetic",
+        ):
+            self.expect("coder", "shell", command, "allow")
+        for command in (
+            "git commit --author=Example -m synthetic",
+            "git commit --author Example -m synthetic",
+        ):
+            self.expect("coder", "shell", command, "ask")
+        for command in (
+            "git commit --amend --no-edit",
+            "git commit -m synthetic --no-verify",
+            "git commit -n -m synthetic",
+            "git commit -m synthetic --no-gpg-sign",
+            "git push origin",
+            "git push --force origin",
+            "git reset --hard HEAD",
+            "sudo true",
+        ):
+            self.expect("coder", "shell", command, "deny")
 
     def test_github_inspection_examples(self):
         commands = re.findall(r"`((?:git|gh) [^`]+)`", self.bodies["github"])
@@ -766,7 +801,7 @@ class ConfigContracts(unittest.TestCase):
         self.expect("cloudflare", "cloudflare-api_request", "*", "allow")
         self.expect("cloudflare", "cloudflare-docs_search", "*", "allow")
         self.expect("cloudflare", "github_create_pull_request", "*", "deny")
-        for name in ("lead", "coder", "operations", "review"):
+        for name in DEFAULT_ALLOW_AGENTS | {"review"}:
             for action in (
                 "github_create_pull_request",
                 "cloudflare-api_request",

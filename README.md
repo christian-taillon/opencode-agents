@@ -11,18 +11,19 @@ Install the profiles you use; models and permissions live in each agent file.
 
 | Role | Agent | Starting model | Work |
 | --- | --- | --- | --- |
-| Lead | `lead` | Sol 6.2 High | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
+| Lead | `lead` | Astra 6.3 Medium | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
 | Architect | `architect` | Fable 5.2 Xhigh | Read-only consultation on material architectural or requirements uncertainty |
 | Coder | `coder` | Opus 5.5 Medium | Substantial separable implementation and focused checks |
-| Reviewer | `review` | Astra 6.2 Medium | Fresh independent assessment of the specified change |
+| Reviewer | `review` | Astra 6.3 Medium | Fresh independent assessment of the specified change |
 
 Give Lead an objective and authority in ordinary language. It owns the work
 without required phase commands or a separate manager. Use a child only when
 independence, substantial isolation, or specialist expertise justifies it.
 Coder may delegate substantial, noisy validation to Operations and still owns
 its validation evidence. Architect, Reviewer, and Operations are terminal.
-Coder does not commit or publish; Lead owns integration and the authorized Git
-lifecycle.
+When explicitly authorized, Coder can make logical local commits on the
+assigned branch. Stage only the assigned changes, preserve unrelated staging,
+and keep hooks and signing enabled. Lead owns integration and publication.
 
 Leave the bodies of `lead.md`, `architect.md`, `coder.md`, and `review.md` empty.
 OpenCode uses an agent body as a replacement system prompt; empty bodies

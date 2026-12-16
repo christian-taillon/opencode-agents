@@ -1,6 +1,6 @@
 {
   "default_agent": "lead",
-  "model": "openai/gpt-6.2-sol",
+  "model": "openai/gpt-6.3-astra",
   "providers": {"openai": {}, "ollama": {}},
   "agents": {
     "build": {"mode": "primary", "model": "claude-agent/opus#medium"},
@@ -36,7 +36,15 @@
     {"action": "shell", "resource": "git reset --hard*", "effect": "deny"},
     {"action": "shell", "resource": "sudo *", "effect": "deny"},
     {"action": "skill", "resource": "customize-opencode", "effect": "deny"},
+    {"action": "github_*", "resource": "*", "effect": "deny"},
+    {"action": "cloudflare_*", "resource": "*", "effect": "deny"},
+    {"action": "cloudflare-docs_*", "resource": "*", "effect": "deny"},
+    {"action": "cloudflare-api_*", "resource": "*", "effect": "deny"},
     {"action": "switchboard_*", "resource": "*", "effect": "deny"},
+    {"action": "automation_create", "resource": "*", "effect": "deny"},
+    {"action": "automation_pause", "resource": "*", "effect": "deny"},
+    {"action": "automation_resume", "resource": "*", "effect": "deny"},
+    {"action": "automation_delete", "resource": "*", "effect": "deny"},
     {"action": "shell", "resource": "rm -rf *", "effect": "ask"},
     {"action": "shell", "resource": "rm -fr *", "effect": "ask"}
   ]

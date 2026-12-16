@@ -4,9 +4,10 @@ mode: subagent
 model: openai/gpt-6-luna#high
 steps: 48
 permissions:
-  - action: "*"
-    resource: "*"
-    effect: deny
+  # Temporarily inherit shared tool defaults.
+  # - action: "*"
+  #   resource: "*"
+  #   effect: deny
   - action: "external_directory"
     resource: "*"
     effect: ask

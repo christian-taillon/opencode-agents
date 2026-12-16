@@ -1,7 +1,7 @@
 ---
 description: Independent GitHub lifecycle, release, and lengthy CI work. Routine commits, pushes, and simple PRs stay with the engineering owner.
 mode: all
-model: openai/gpt-6.1-sol#medium
+model: openai/gpt-6.3-astra#medium
 permissions:
 - action: '*'
   resource: '*'
