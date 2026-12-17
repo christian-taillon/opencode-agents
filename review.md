@@ -23,8 +23,14 @@ permissions:
     resource: "https://crates.io/api/v1/crates/*"
     effect: allow
   - action: skill
-    resource: code-review
+    resource: "*"
     effect: allow
+  - action: skill
+    resource: implement-small
+    effect: deny
+  - action: skill
+    resource: opencode
+    effect: deny
   - action: "shell"
     resource: "git status *"
     effect: allow

@@ -713,7 +713,8 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(self.agents["architect"]["mode"], "subagent")
 
     def test_review_skill_and_permissions(self):
-        self.expect("review", "skill", "code-review", "allow")
+        for skill in ("code-review", "prune-tests", "project-domain-skill"):
+            self.expect("review", "skill", skill, "allow")
         self.expect("review", "skill", "implement-small", "deny")
         self.expect("review", "edit", "src/main.py", "deny")
         self.expect("review", "subagent", "coder", "deny")
