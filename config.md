@@ -25,7 +25,7 @@ permissions:
     resource: "*"
     effect: allow
   - action: skill
-    resource: customize-opencode
+    resource: opencode
     effect: allow
   - action: external_directory
     resource: "*"
@@ -81,7 +81,7 @@ Preserve the installation's `experimental.subagent_depth` and its allowed routes
 
 Do not publish resolved diagnostics, API keys, tokens, or environment-provided credentials. Keep examples concise and separate global configuration from project-local policy.
 
-Load `customize-opencode` only when its configuration guidance is needed. It is reserved for this role; do not copy its contents into ambient instructions or other agent prompts.
+Load the built-in `opencode` skill only when its configuration guidance is needed. It is reserved for this role; do not copy its contents into ambient instructions or other agent prompts.
 
 ## Working
 

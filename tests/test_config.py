@@ -456,7 +456,7 @@ class ConfigContracts(unittest.TestCase):
             self.expect(
                 name,
                 "skill",
-                "customize-opencode",
+                "opencode",
                 "allow" if name == "config" else "deny",
             )
 

@@ -44,7 +44,7 @@ permissions:
   resource: '*'
   effect: allow
 - action: skill
-  resource: customize-opencode
+  resource: opencode
   effect: deny
 - action: subagent
   resource: '*'

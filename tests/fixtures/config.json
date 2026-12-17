@@ -35,7 +35,7 @@
     {"action": "shell", "resource": "git push -f *", "effect": "deny"},
     {"action": "shell", "resource": "git reset --hard*", "effect": "deny"},
     {"action": "shell", "resource": "sudo *", "effect": "deny"},
-    {"action": "skill", "resource": "customize-opencode", "effect": "deny"},
+    {"action": "skill", "resource": "opencode", "effect": "deny"},
     {"action": "github_*", "resource": "*", "effect": "deny"},
     {"action": "cloudflare_*", "resource": "*", "effect": "deny"},
     {"action": "cloudflare-docs_*", "resource": "*", "effect": "deny"},
