@@ -33,6 +33,9 @@ permissions:
   - action: external_directory
     resource: "~/.config/opencode/**"
     effect: allow
+  - action: execute
+    resource: '*'
+    effect: allow
   - action: shell
     resource: "*"
     effect: allow

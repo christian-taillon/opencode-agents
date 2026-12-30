@@ -10,25 +10,6 @@ permissions:
   - action: "external_directory"
     resource: "*"
     effect: allow
-  # Routine folders: asking here floods the phone relay and hides real alerts.
-  - action: external_directory
-    resource: "/tmp/opencode/*"
-    effect: allow
-  - action: external_directory
-    resource: "~/github/*"
-    effect: allow
-  - action: external_directory
-    resource: "~/.local/share/opencode/tool-output/*"
-    effect: allow
-  - action: external_directory
-    resource: "~/.cargo/registry/*"
-    effect: allow
-  - action: external_directory
-    resource: "~/.cache/emusary*"
-    effect: allow
-  - action: external_directory
-    resource: "/usr/bin/*"
-    effect: allow
   - action: "read"
     resource: "*"
     effect: allow
@@ -50,6 +31,9 @@ permissions:
   - action: skill
     resource: opencode
     effect: deny
+  - action: execute
+    resource: '*'
+    effect: allow
   - action: shell
     resource: '*'
     effect: allow

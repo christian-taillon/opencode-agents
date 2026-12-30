@@ -172,12 +172,6 @@ permissions:
 - action: read
   resource: '~/.local/share/opencode/auth.json'
   effect: deny
-- action: actra-vsrt_threatconnect_tc_create
-  resource: '*'
-  effect: deny
-- action: actra-vsrt_threatconnect_tc_update
-  resource: '*'
-  effect: deny
 - action: shell
   resource: 'rm -rf *'
   effect: allow

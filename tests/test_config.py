@@ -702,9 +702,10 @@ class ConfigContracts(unittest.TestCase):
         for name in ADAPTERS:
             self.assertTrue(has_rule(self.agents[name], "execute", "*", "allow"))
             self.assertFalse(has_rule(self.agents[name], "shell", "*", "allow"))
-        self.assertTrue(has_rule(self.agents["lead"], "execute", "*", "allow"))
-        for name in self.agents.keys() - ADAPTERS - {"lead", "github", "cloudflare"}:
-            self.assertFalse(has_rule(self.agents[name], "execute", "*", "allow"), name)
+        for name in ("lead", "coder", "review", "adversarial", "architect", "config"):
+            self.expect(name, "execute", "*", "allow")
+        for name in ("contained", "contained-local", "gated-direct", "tutor"):
+            self.expect(name, "execute", "*", "deny")
 
     def test_native_core_prompts(self):
         for name in ("lead", "architect", "coder", "review"):
@@ -725,7 +726,6 @@ class ConfigContracts(unittest.TestCase):
             ("edit", "src/main.py"),
             ("subagent", "coder"),
             ("skill", "implement-small"),
-            ("execute", "*"),
             ("shell", "git commit -m synthetic"),
             ("shell", "git push origin"),
             ("shell", "gh pr create --draft"),
@@ -793,8 +793,6 @@ class ConfigContracts(unittest.TestCase):
                 self.assertFalse(
                     [r for r in self.agents[name]["permissions"] if r["effect"] == "ask"]
                 )
-            for action in ("create", "update"):
-                self.expect(name, f"actra-vsrt_threatconnect_tc_{action}", "*", "deny")
         for name in ("coder", "utility", "config", "github", "cloudflare"):
             for command in ("rm -rf target", "rm -rf /tmp/a /tmp/b", "rm -fr build"):
                 self.expect(name, "shell", command, "allow")
@@ -819,8 +817,6 @@ class ConfigContracts(unittest.TestCase):
             effect("shell", "make x", project, self.agents["lead"]["permissions"]),
             "allow",
         )
-        for action in ("create", "update"):
-            self.expect("lead", f"actra-vsrt_threatconnect_tc_{action}", "*", "deny")
 
     def test_lead_owns_routine_git(self):
         for command in (
