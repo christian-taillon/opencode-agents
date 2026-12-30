@@ -11,7 +11,7 @@ Install the profiles you use; models and permissions live in each agent file.
 
 | Role | Agent | Starting model | Work |
 | --- | --- | --- | --- |
-| Lead | `lead` | Astra 6.3 Medium | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
+| Lead | `lead` | Opus 5.6 Medium | Own the accepted outcome, plan, implement, delegate, integrate, validate, and manage authorized Git/PR work |
 | Architect | `architect` | Fable 5.2 Xhigh | Read-only consultation on material architectural or requirements uncertainty |
 | Coder | `coder` | Opus 5.5 Medium | Substantial separable implementation and focused checks |
 | Reviewer | `review` | Astra 6.3 Medium | Fresh independent assessment of the specified change |

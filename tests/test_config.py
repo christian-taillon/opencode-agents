@@ -221,7 +221,8 @@ class ConfigContracts(unittest.TestCase):
             "rm -rf /tmp/opencode/work/../outside",
             "rm -rf /tmp/opencode/work /outside",
         ):
-            self.expect("coder", "shell", command, "ask")
+            for name in ("lead", "coder", "utility", "config", "github", "cloudflare"):
+                self.expect(name, "shell", command, "deny")
             self.assertEqual(
                 effect("shell", command, self.config.get("permissions", [])), "ask"
             )
@@ -241,7 +242,7 @@ class ConfigContracts(unittest.TestCase):
 
     def test_core_model_preferences(self):
         for name, model in (
-            ("lead", "openai/gpt-6.3-astra#medium"),
+            ("lead", "claude-agent/opus#medium"),
             ("architect", "claude-agent/fable#xhigh"),
             ("coder", "claude-agent/opus#medium"),
             ("review", "openai/gpt-6.3-astra#medium"),
@@ -316,7 +317,7 @@ class ConfigContracts(unittest.TestCase):
         self.assertEqual(set(self.agents), PRIMARIES | WORKERS)
         self.assertFalse(RETIRED & set(self.config.get("agents", {})))
         self.assertEqual(self.config.get("default_agent"), "lead")
-        self.assertEqual(self.config.get("model"), "openai/gpt-6.3-astra")
+        self.assertEqual(self.config.get("model"), "claude-agent/opus#medium")
         self.assertEqual(self.agents["lead"]["mode"], "all")
         self.assertEqual(self.agents["cloudflare"]["model"], "openai/gpt-6.3-astra#low")
         self.assertEqual(self.agents["cloudflare"]["mode"], "all")
@@ -438,7 +439,8 @@ class ConfigContracts(unittest.TestCase):
         for name in ("review", "adversarial"):
             for command in ("uv run pytest", "pnpm test"):
                 self.expect(name, "shell", command, "allow")
-            self.expect(name, "shell", "npm test", "deny")
+            for command in ("npm test", "git grep -n x", "head -20", "sed -n 1,5p a.py"):
+                self.expect(name, "shell", command, "allow")
         self.expect("github", "github_create_pull_request", "*", "allow")
         self.expect("cloudflare", "cloudflare-api_request", "*", "allow")
         for name in ("utility", "operations"):
@@ -464,7 +466,12 @@ class ConfigContracts(unittest.TestCase):
         for name in DEFAULT_ALLOW_AGENTS:
             self.expect(name, "actra_fixture_search", "*", "allow")
             self.expect(name, "unknown-fixture-tool", "*", "allow")
-            self.expect(name, "external_directory", "/synthetic/outside/*", "ask")
+            self.expect(
+                name,
+                "external_directory",
+                "/synthetic/outside/*",
+                "allow",
+            )
             for action in (
                 "automation_create",
                 "automation_pause",
@@ -472,6 +479,23 @@ class ConfigContracts(unittest.TestCase):
                 "automation_delete",
             ):
                 self.expect(name, action, "*", "deny")
+
+    def test_helpers_use_routine_folders_without_asking(self):
+        for name in (
+            "coder",
+            "review",
+            "architect",
+            "adversarial",
+            "github",
+            "operations",
+            "utility",
+        ):
+            self.expect(name, "external_directory", "/tmp/opencode/work/*", "allow")
+            self.expect(name, "external_directory", "/etc/*", "allow")
+            rules = self.agents[name]["permissions"]
+            for path in ("~/.ssh/*", "~/.aws/*", "~/.gnupg/*"):
+                self.assertTrue(has_rule({"permissions": rules}, "external_directory", path, "deny"))
+                self.expect(name, "external_directory", path, "deny")
 
     def test_contained_modes_and_routes(self):
         expected = {
@@ -725,6 +749,79 @@ class ConfigContracts(unittest.TestCase):
         ):
             self.expect("review", "shell", command, "deny")
 
+    def test_read_only_shell_boundaries(self):
+        for name in ("review", "adversarial", "architect"):
+            for command in (
+                "git worktree list", "git tag --list", "git stash list",
+                "gh pr view 1", "rg x src", "wc -l a.py",
+            ):
+                self.expect(name, "shell", command, "allow")
+            for command in (
+                "git commit -m x", "git -C repo commit -m x", "git push origin",
+                "git checkout main", "git tag v1", "git worktree add x",
+                "gh pr merge 1", "gh api x", "rm a.py", "sed -i s/a/b/ a.py",
+                "curl https://example.com", "sudo ls", "sh -c x",
+            ):
+                self.expect(name, "shell", command, "deny")
+
+    def test_shell_agents_keep_host_and_identity_denies(self):
+        for name in ("lead", "coder", "github", "config", "cloudflare", "utility", "operations"):
+            for command in (
+                "dd if=x of=y", "mkfs.ext4 /dev/x", "shutdown now", "reboot", "su root",
+                "git config user.email x", "git config --global user.name x",
+                "git config commit.gpgsign false", "git commit --author=Example -m x",
+                "git restore a.py", "git checkout -- a.py",
+            ):
+                self.expect(name, "shell", command, "deny")
+            for command in ("git status", "git config --get user.name"):
+                self.expect(name, "shell", command, "allow")
+            self.expect(
+                name,
+                "shell",
+                "git commit -m x",
+                "deny" if name in {"utility", "operations"} else "allow",
+            )
+
+    def test_lead_and_its_children_never_ask(self):
+        children = [
+            r["resource"]
+            for r in self.agents["lead"]["permissions"]
+            if r["action"] == "subagent" and r["effect"] == "allow"
+        ]
+        for name in ("lead", *children):
+            with self.subTest(agent=name):
+                self.assertFalse(
+                    [r for r in self.agents[name]["permissions"] if r["effect"] == "ask"]
+                )
+            for action in ("create", "update"):
+                self.expect(name, f"actra-vsrt_threatconnect_tc_{action}", "*", "deny")
+        for name in ("coder", "utility", "config", "github", "cloudflare"):
+            for command in ("rm -rf target", "rm -rf /tmp/a /tmp/b", "rm -fr build"):
+                self.expect(name, "shell", command, "allow")
+            for command in ("rm -rf /etc", "rm -rf ~", "rm -rf /tmp/a /etc", "rm -rf /tmp/a /tmp/b /etc"):
+                self.expect(name, "shell", command, "deny")
+        for command in (
+            "rm -rf target", "rm -rf /tmp/opencode/work",
+            "rm -rf /home/christian/github/repo/target", "rm -fr build",
+        ):
+            self.expect("lead", "shell", command, "allow")
+        for command in (
+            "rm -rf /", "rm -rf ~", "rm -rf /etc", "rm -rf /tmp/x /etc", "rm -rf build /", "rm -rf ..",
+            "rm -rf /tmp/opencode/../../etc", "rm -rf $HOME", "rm -rf .git",
+            "git restore a.py", "git checkout -- a.py", "git clean -fd",
+            "git commit --author=Example -m x", "sudo ls",
+            "dd if=x of=y", "shutdown now", "git config user.email x",
+        ):
+            self.expect("lead", "shell", command, "deny")
+        # Lead's own allow must outrank a project-level shell ask.
+        project = [{"action": "shell", "resource": "*", "effect": "ask"}]
+        self.assertEqual(
+            effect("shell", "make x", project, self.agents["lead"]["permissions"]),
+            "allow",
+        )
+        for action in ("create", "update"):
+            self.expect("lead", f"actra-vsrt_threatconnect_tc_{action}", "*", "deny")
+
     def test_lead_owns_routine_git(self):
         for command in (
             "git diff --stat",
@@ -746,8 +843,11 @@ class ConfigContracts(unittest.TestCase):
         for command in (
             "git commit --author=Example -m synthetic",
             "git commit --author Example -m synthetic",
+            "dd if=x of=y",
+            "shutdown now",
+            "git config user.email x",
         ):
-            self.expect("coder", "shell", command, "ask")
+            self.expect("coder", "shell", command, "deny")
         for command in (
             "git commit --amend --no-edit",
             "git commit -m synthetic --no-verify",

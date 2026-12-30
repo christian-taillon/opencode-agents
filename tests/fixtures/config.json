@@ -1,6 +1,6 @@
 {
   "default_agent": "lead",
-  "model": "openai/gpt-6.3-astra",
+  "model": "claude-agent/opus#medium",
   "providers": {"openai": {}, "ollama": {}},
   "agents": {
     "build": {"mode": "primary", "model": "claude-agent/opus#medium"},
